@@ -183,6 +183,18 @@ def check(conn):
                 GROUP BY book_id HAVING SUM(quantity_change) < 0)""") == 0, "negative stock"
     assert q("""SELECT COUNT(*) FROM orders o WHERE NOT EXISTS
                 (SELECT 1 FROM order_items i WHERE i.order_id = o.order_id)""") == 0, "empty order"
+    assert q("SELECT COUNT(*) FROM order_items") == 3186 and q("SELECT COUNT(*) FROM inventory_movements") == 3389
+    # ledger vs order lines: the schema cannot enforce these
+    assert q("""SELECT COUNT(*) FROM order_items i JOIN orders o USING (order_id)
+                WHERE (o.status = 'cancelled') != (NOT EXISTS (SELECT 1 FROM inventory_movements m
+                    WHERE m.order_id = i.order_id AND m.book_id = i.book_id AND m.movement_type = 'sale'))
+                   OR (o.status = 'returned') != EXISTS (SELECT 1 FROM inventory_movements m
+                    WHERE m.order_id = i.order_id AND m.book_id = i.book_id AND m.movement_type = 'return')""") == 0, "ledger rows do not match order status"
+    assert q("""SELECT COUNT(*) FROM inventory_movements m JOIN order_items i USING (order_id, book_id)
+                WHERE (m.movement_type = 'sale' AND m.quantity_change != -i.quantity)
+                   OR (m.movement_type = 'return' AND m.quantity_change != i.quantity)""") == 0, "ledger quantity differs from order line"
+    assert q("""SELECT COUNT(*) FROM orders o JOIN customers c USING (customer_id)
+                WHERE o.ordered_on < c.joined_on""") == 0, "order before signup"
 
 
 def main():
