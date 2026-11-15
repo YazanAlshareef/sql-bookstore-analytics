@@ -97,13 +97,16 @@ Keeps generated and local files out of git: the built `bookstore.db`, Python cac
 
 ## How the pieces fit
 
-```text
-schema.sql ──┐
-             ├─> seed.py ──> bookstore.db ──> run_queries.py ──> output
-seed (42) ───┘                                     ^
-                                      queries/*.sql
-run.ps1 = seed.py, then run_queries.py
+```mermaid
+flowchart LR
+    S[schema.sql] --> D[seed.py]
+    D --> B[(bookstore.db)]
+    B --> R[run_queries.py]
+    Q[queries/*.sql] --> R
+    R --> O[printed output]
 ```
+
+`run.ps1` runs `seed.py`, then `run_queries.py`.
 
 ## What to say in an interview
 
