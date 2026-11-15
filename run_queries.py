@@ -26,12 +26,19 @@ def table(cols, rows):
 def main(argv):
     write = "--write-samples" in argv
     wanted = [a for a in argv if not a.startswith("--")]
-    conn = sqlite3.connect((ROOT / "bookstore.db").as_uri() + "?mode=ro", uri=True)
+    db = ROOT / "bookstore.db"
+    if not db.exists():
+        print("bookstore.db not found. Run `python seed.py` first.")
+        return 1
+    files = [p for p in sorted((ROOT / "queries").glob("*.sql")) if not wanted or p.name[:2] in wanted]
+    unknown = sorted(set(wanted) - {p.name[:2] for p in files})
+    if unknown:
+        print(f"no query numbered: {', '.join(unknown)}")
+        return 1
+    conn = sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)
     conn.execute("PRAGMA foreign_keys = ON")
     failed = 0
-    for path in sorted((ROOT / "queries").glob("*.sql")):
-        if wanted and path.name[:2] not in wanted:
-            continue
+    for path in files:
         text = path.read_text(encoding="utf-8")
         head, _, _ = text.partition(MARK)
         head = head.rstrip() + "\n"
