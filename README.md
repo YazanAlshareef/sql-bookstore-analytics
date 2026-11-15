@@ -30,7 +30,8 @@ You need Python 3 and PowerShell. The `sqlite3` module ships with Python.
 ```powershell
 git clone https://github.com/YazanAlshareef/sql-bookstore-analytics.git
 cd sql-bookstore-analytics
-powershell -ExecutionPolicy Bypass -File .un.ps1
+powershell -ExecutionPolicy Bypass -File .
+un.ps1
 ```
 
 `run.ps1` runs `python seed.py`, which deletes and rebuilds `bookstore.db`, then `python run_queries.py`, which runs all 20 queries and prints up to 10 rows of each. It exits non-zero if the seed or any query fails. To run just a few: `python run_queries.py 07 14`. To refresh the sample output pasted into each `.sql` file: `python run_queries.py --write-samples`.
@@ -43,6 +44,7 @@ I tested this on Windows with Python 3.12.10 and SQLite 3.49.1. `schema.sql` use
 - `seed.py`: builds `bookstore.db` from the schema and fills it with 60 authors, 8 categories, 6 suppliers, 160 books, 450 customers, 2,000 orders (3,186 order lines) and 3,389 stock movements, dated 2024-01-01 to 2025-12-31.
 - `queries/01..20_*.sql`: one question per file, with the query, a one-line reading and a sample of the real output.
 - `run_queries.py`, `run.ps1`: rebuild the database and run every query.
+- `tests/test_run_queries.py`: three checks on the runner. CI (`.github/workflows/ci.yml`) runs the seed, all queries and these tests on Linux. Run them locally with `python -m unittest discover tests`.
 - `PRACTICE.md`, `PRACTICE_ANSWERS.md`: 10 exercises and their answers.
 - `WALKTHROUGH.md`: each file explained in plain English.
 
@@ -169,7 +171,7 @@ An AI coding assistant drafted the schema, `seed.py`, the queries and the runner
 - The data is synthetic and random in places, so patterns in the results come from the generator, not from real shoppers. Do not read them as business facts.
 - Sample output is the first 10 rows of each query. The total row count is stated in each block.
 - Tested on one machine: Windows, Python 3.12.10, SQLite 3.49.1. Not tested on Linux or macOS, and not tested on PostgreSQL.
-- No triggers and no stored procedures. The only automated checks are the ones in `seed.py` (integrity check, foreign key check, row counts, final stock not negative, no empty orders) and the fact that every query runs.
+- No triggers and no stored procedures. The only automated checks are the three runner tests and the ones in `seed.py` (integrity check, foreign key check, row counts, final stock not negative, no empty orders) and the fact that every query runs.
 - Amounts are shown in currency units (cents divided by 100). No currency is named.
 
 ## The 20 questions and their real output
