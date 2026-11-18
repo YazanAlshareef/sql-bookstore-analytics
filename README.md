@@ -118,6 +118,12 @@ erDiagram
 
 `inventory_movements` also has a composite foreign key `(order_id, book_id)` to `order_items`, so a sale or return must point at a real order line.
 
+## Diagrams
+
+- [Architecture](docs/diagrams/architecture.md): files and how they connect.
+- [Entity relationship diagram](docs/diagrams/er-diagram.md): the 8 tables in `schema.sql`.
+- [Build and query flow](docs/diagrams/build-and-query-flow.md): `run.ps1` sequence and `run_queries.py` logic.
+
 ## Why third normal form
 
 Every non-key column depends on the key, the whole key, and nothing but the key.
