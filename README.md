@@ -30,8 +30,7 @@ You need Python 3 and PowerShell. The `sqlite3` module ships with Python.
 ```powershell
 git clone https://github.com/YazanAlshareef/sql-bookstore-analytics.git
 cd sql-bookstore-analytics
-powershell -ExecutionPolicy Bypass -File .
-un.ps1
+powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
 `run.ps1` runs `python seed.py`, which deletes and rebuilds `bookstore.db`, then `python run_queries.py`, which runs all 20 queries and prints up to 10 rows of each. It exits non-zero if the seed or any query fails. To run just a few: `python run_queries.py 07 14`. To refresh the sample output pasted into each `.sql` file: `python run_queries.py --write-samples`.
