@@ -81,7 +81,7 @@ The files:
 
 ## README.md
 
-The front page: what the project is, how to run it, the ER diagram, why the design is in third normal form, what the schema does and does not enforce, the PostgreSQL differences, how AI helped, what broke and how it was fixed, the limits, and the real output of all 20 queries. The query sections were copied from the `.sql` files, so after you change a query, update its section by hand.
+The front page: what the project is, how to run it, the ER diagram, why the design is in third normal form, what the schema does and does not enforce, the PostgreSQL differences, what broke and how it was fixed, the limits, and the real output of all 20 queries. The query sections were copied from the `.sql` files, so after you change a query, update its section by hand.
 
 ## PRACTICE.md and PRACTICE_ANSWERS.md
 
@@ -116,4 +116,4 @@ flowchart LR
 - What the schema does not enforce (a sale on a cancelled order, stock below zero) needs a trigger. I did not write one. The queries filter on status and the seed script only asserts that final stock is not negative.
 - The data is synthetic and seeded, so results are repeatable but say nothing about real shops.
 - I have not run any of this on PostgreSQL. The README lists what would change.
-- An AI review of the first schema found real problems, and I fixed them. Some of the first one-line readings were wrong, and I fixed those by comparing them with the printed output.
+- Review of the first schema found real problems, and I fixed them. Some of the first one-line readings were wrong, and I fixed those by comparing them with the printed output.

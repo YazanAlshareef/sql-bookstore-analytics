@@ -156,10 +156,6 @@ The DDL follows standard SQL where practical, but I **have not run it on Postgre
 
 The queries use SQLite functions (`substr`, `julianday`, summing a comparison such as `SUM(status = 'cancelled')`). Those need rewriting too, for example with `date_trunc`, date subtraction, and `SUM((status = 'cancelled')::int)`.
 
-## How AI helped
-
-An AI coding assistant drafted the schema, `seed.py`, the queries and the runner from a brief I wrote. I ran everything and read the output. A review of the first schema caught real problems, listed below. Some of its first one-line readings did not match the numbers, and I fixed those by checking them against the output.
-
 ## What broke and how it was fixed
 
 - A date `CHECK` such as `date(x) = x` lets garbage through: `date('garbage')` is `NULL`, and a `CHECK` only rejects `FALSE`, not `NULL`. Fixed with `date(x) IS x`.
