@@ -174,7 +174,10 @@ def build(conn, rng):
 
 def check(conn):
     """Self-check: fail loudly instead of shipping a broken database."""
-    q = lambda sql: conn.execute(sql).fetchone()[0]
+
+    def q(sql):
+        return conn.execute(sql).fetchone()[0]
+
     assert q("PRAGMA integrity_check") == "ok"
     assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
     assert q("SELECT COUNT(*) FROM orders") == N_ORDERS
