@@ -19,7 +19,10 @@ SAMPLE_ROWS = 10
 def table(cols, rows):
     cells = [[("" if v is None else str(v)) for v in r] for r in rows]
     width = [max([len(c)] + [len(r[i]) for r in cells]) for i, c in enumerate(cols)]
-    line = lambda vals: "  ".join(v.ljust(w) for v, w in zip(vals, width)).rstrip()
+
+    def line(vals):
+        return "  ".join(v.ljust(w) for v, w in zip(vals, width)).rstrip()
+
     return "\n".join([line(cols), line(["-" * w for w in width])] + [line(r) for r in cells])
 
 

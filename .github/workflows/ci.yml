@@ -10,6 +10,8 @@ jobs:
       - uses: actions/setup-python@v5.3.0
         with:
           python-version: "3.12"
+      - run: pip install ruff==0.16.9
+      - run: ruff check .
       - run: python seed.py
       - run: python run_queries.py
       - run: python -m unittest discover tests
