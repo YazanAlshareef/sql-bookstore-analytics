@@ -30,7 +30,7 @@ The hardcoded counts mean a change to the data generator will fail the seed unti
 1. README contradicts itself about Linux testing (README.md:47 and ci.yml:7 versus README.md:179). Effort S, risk low. Done 2026-12-12.
 2. Date range in the docs does not match the data (README.md:44 and WALKTHROUGH.md:26 versus seed.py:21, :98-101, :134). Effort S, risk low. Done 2026-12-12: checked against bookstore.db (orders 2024-01-02..2025-12-31, joins 2023-07-01..2025-11-29, movements 2023-12-01..2025-12-31).
 3. Architecture diagram contradicts its caption about CI running run.ps1 (docs/diagrams/architecture.md:25 versus :28 and ci.yml:13-15). The file is on the `docs/diagrams` branch. Effort S, risk low.
-4. "first 10 of 15 rows" and "first 10 of 20 rows" are LIMIT caps, not row counts (queries/14_low_stock_reorder.sql:28, queries/19_stock_ledger_best_seller.sql:17, run_queries.py:58). Effort S, risk low. Removing the LIMIT changes output.
+4. "first 10 of 15 rows" and "first 10 of 20 rows" are LIMIT caps, not row counts (queries/14_low_stock_reorder.sql:28, queries/19_stock_ledger_best_seller.sql:17, run_queries.py:58). Effort S, risk low. Removing the LIMIT changes output. Done 2026-12-12: the LIMIT stays; the sample note and the console line now say "capped by LIMIT n" when the query's final LIMIT cut the result.
 5. Ledger quantity is not tied to the order line quantity, and the README does not list this gap (schema.sql:89, :93, :106, README.md:143). Effort S for docs, M for a trigger.
 
 ### Diagrams

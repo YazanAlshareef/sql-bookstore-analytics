@@ -16,7 +16,7 @@ HAVING COUNT(*) >= 2
 ORDER BY orders_together DESC, book_a, book_b
 LIMIT 10;
 
-/* Sample output (10 rows, seed 42 data)
+/* Sample output (10 rows, capped by LIMIT 10, seed 42 data)
 book_a              book_b              orders_together
 ------------------  ------------------  ---------------
 The Last River      The Hidden Orchard  16
