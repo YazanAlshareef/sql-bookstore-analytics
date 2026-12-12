@@ -50,6 +50,18 @@ class RunQueries(unittest.TestCase):
             sample = tail.split("\n", 1)[1].removesuffix("\n*/\n")
             self.assertEqual(sample, expected, path.name)
 
+    def test_limit_cap_only_when_limit_cut_the_result(self):
+        self.assertEqual(run_queries.limit_cap("SELECT 1\nLIMIT 15;\n", 15), 15)
+        self.assertIsNone(run_queries.limit_cap("SELECT 1\nLIMIT 15;\n", 7))  # fewer rows than the limit
+        self.assertIsNone(run_queries.limit_cap("SELECT x FROM (SELECT 1 x LIMIT 1)\nORDER BY x;\n", 1))  # inner LIMIT only
+
+    def test_capped_samples_are_labelled(self):
+        r = run("14", "19")
+        self.assertIn("(15 rows total, 10 shown, capped by LIMIT 15)", r.stdout)
+        self.assertIn("(20 rows total, 10 shown, capped by LIMIT 20)", r.stdout)
+        for name in ("14_low_stock_reorder.sql", "19_stock_ledger_best_seller.sql"):
+            self.assertIn(", capped by LIMIT", (ROOT / "queries" / name).read_text(encoding="utf-8"), name)
+
 
 if __name__ == "__main__":
     unittest.main()

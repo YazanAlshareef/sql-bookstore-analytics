@@ -21,7 +21,7 @@ FROM cust_rev
 ORDER BY rank, customer_id
 LIMIT 10;
 
-/* Sample output (10 rows, seed 42 data)
+/* Sample output (10 rows, capped by LIMIT 10, seed 42 data)
 rank  customer     city       orders  revenue  share_of_all_revenue_pct
 ----  -----------  ---------  ------  -------  ------------------------
 1     Omar Kim     Geelong    43      2249.9   2.77

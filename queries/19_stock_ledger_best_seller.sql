@@ -16,7 +16,7 @@ WHERE m.book_id = (
 ORDER BY m.moved_on, m.movement_id
 LIMIT 20;
 
-/* Sample output (first 10 of 20 rows, seed 42 data)
+/* Sample output (first 10 of 20 rows, capped by LIMIT 20, seed 42 data)
 moved_on    movement_type     quantity_change  stock_after
 ----------  ----------------  ---------------  -----------
 2023-12-01  purchase_receipt  32               32

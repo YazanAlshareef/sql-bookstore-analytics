@@ -27,7 +27,7 @@ JOIN books b ON b.book_id = r.book_id
 ORDER BY days_of_stock_left, b.title
 LIMIT 15;
 
-/* Sample output (first 10 of 15 rows, seed 42 data)
+/* Sample output (first 10 of 15 rows, capped by LIMIT 15, seed 42 data)
 title                on_hand  units_90d  days_of_stock_left
 -------------------  -------  ---------  ------------------
 The Last River       9        99         8.0

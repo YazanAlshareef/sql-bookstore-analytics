@@ -21,7 +21,7 @@ HAVING COUNT(*) >= 4
 ORDER BY avg_days_between_orders, customer
 LIMIT 10;
 
-/* Sample output (10 rows, seed 42 data)
+/* Sample output (10 rows, capped by LIMIT 10, seed 42 data)
 customer      orders  avg_days_between_orders  shortest_gap  longest_gap
 ------------  ------  -----------------------  ------------  -----------
 Ruby Cohen    37      1.2                      0.0           4.0

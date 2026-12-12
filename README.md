@@ -204,7 +204,7 @@ month    revenue  running_total  pct_change_vs_prev
 
 Reading: One title, The Last River, earns 7578.40 from 320 units, about 47% more than the runner-up (5168.14).
 
-SQL: [`queries/02_top_books_by_revenue.sql`](queries/02_top_books_by_revenue.sql). Output (10 rows, seed 42 data):
+SQL: [`queries/02_top_books_by_revenue.sql`](queries/02_top_books_by_revenue.sql). Output (10 rows, capped by LIMIT 10, seed 42 data):
 
 ```text
 rank  title               author       units  revenue
@@ -286,7 +286,7 @@ Max Lee       3            73     1469.87
 
 Reading: The top customer, Omar Kim, brings 2.77% of revenue and the top 10 each bring between 1.16% and 2.77%, so no single customer dominates.
 
-SQL: [`queries/06_top_customers.sql`](queries/06_top_customers.sql). Output (10 rows, seed 42 data):
+SQL: [`queries/06_top_customers.sql`](queries/06_top_customers.sql). Output (10 rows, capped by LIMIT 10, seed 42 data):
 
 ```text
 rank  customer     city       orders  revenue  share_of_all_revenue_pct
@@ -353,7 +353,7 @@ in_store  853     44.64            7.19      188.53   38074.73
 
 Reading: Ruby Cohen orders about every 1.2 days on average over 37 orders, the fastest repeat buyer.
 
-SQL: [`queries/10_days_between_orders.sql`](queries/10_days_between_orders.sql). Output (10 rows, seed 42 data):
+SQL: [`queries/10_days_between_orders.sql`](queries/10_days_between_orders.sql). Output (10 rows, capped by LIMIT 10, seed 42 data):
 
 ```text
 customer      orders  avg_days_between_orders  shortest_gap  longest_gap
@@ -431,7 +431,7 @@ The Hollow River      Children         34       138.04
 
 Reading: As of the last order date (2025-12-31), The Last River and The Salt River have about 8 days of stock left at the 90-day sales pace, so reorder these first.
 
-SQL: [`queries/14_low_stock_reorder.sql`](queries/14_low_stock_reorder.sql). Output (first 10 of 15 rows, seed 42 data):
+SQL: [`queries/14_low_stock_reorder.sql`](queries/14_low_stock_reorder.sql). Output (first 10 of 15 rows, capped by LIMIT 15, seed 42 data):
 
 ```text
 title                on_hand  units_90d  days_of_stock_left
@@ -488,7 +488,7 @@ Fiction          474    9448.46   5452.28  42.3
 
 Reading: The Last River and The Hidden Orchard share 16 orders, well ahead of any other pair (9 or fewer).
 
-SQL: [`queries/17_books_bought_together.sql`](queries/17_books_bought_together.sql). Output (10 rows, seed 42 data):
+SQL: [`queries/17_books_bought_together.sql`](queries/17_books_bought_together.sql). Output (10 rows, capped by LIMIT 10, seed 42 data):
 
 ```text
 book_a              book_b              orders_together
@@ -522,7 +522,7 @@ full price  2505         2914   1.163               70567.86
 
 Reading: The best seller is The Last River: 320 copies sold on completed orders, 295 ledger movements in all, and 9 copies on hand at the end.
 
-SQL: [`queries/19_stock_ledger_best_seller.sql`](queries/19_stock_ledger_best_seller.sql). Output (first 10 of 20 rows, seed 42 data):
+SQL: [`queries/19_stock_ledger_best_seller.sql`](queries/19_stock_ledger_best_seller.sql). Output (first 10 of 20 rows, capped by LIMIT 20, seed 42 data):
 
 ```text
 moved_on    movement_type     quantity_change  stock_after

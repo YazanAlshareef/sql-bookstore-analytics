@@ -7,6 +7,7 @@
 A query file is: header comments, the SQL, then (optional) a "/* Sample output"
 block that --write-samples rewrites. The block is cut off before the SQL runs.
 """
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -14,6 +15,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 MARK = "\n/* Sample output"
 SAMPLE_ROWS = 10
+FINAL_LIMIT = re.compile(r"\bLIMIT\s+(\d+)\s*;\s*$", re.I)
+
+
+def limit_cap(sql, n_rows):
+    """The query's final LIMIT if it cut the result (row count equals it), else None."""
+    m = FINAL_LIMIT.search(sql)
+    return int(m.group(1)) if m and int(m.group(1)) == n_rows else None
 
 
 def table(cols, rows):
@@ -56,9 +64,12 @@ def main(argv):
             continue
         shown = rows[:SAMPLE_ROWS]
         out = table(cols, shown)
-        print(f"\n== {title}\n{out}\n({len(rows)} rows total, {len(shown)} shown)")
+        cap = limit_cap(head, len(rows))
+        capped = f", capped by LIMIT {cap}" if cap else ""
+        print(f"\n== {title}\n{out}\n({len(rows)} rows total, {len(shown)} shown{capped})")
         if write:
             note = f"first {len(shown)} of {len(rows)} rows" if len(rows) > len(shown) else f"{len(rows)} rows"
+            note += capped
             path.write_text(f"{head}\n/* Sample output ({note}, seed 42 data)\n{out}\n*/\n",
                             encoding="utf-8", newline="\n")
     print(f"\n{'FAILED: ' + str(failed) if failed else 'all queries ran'}")

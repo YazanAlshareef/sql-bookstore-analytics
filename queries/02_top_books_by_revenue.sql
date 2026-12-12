@@ -18,7 +18,7 @@ FROM book_rev
 ORDER BY rank
 LIMIT 10;
 
-/* Sample output (10 rows, seed 42 data)
+/* Sample output (10 rows, capped by LIMIT 10, seed 42 data)
 rank  title               author       units  revenue
 ----  ------------------  -----------  -----  -------
 1     The Last River      Ava Patel    320    7578.4
