@@ -40,7 +40,7 @@ I tested this on Windows with Python 3.12.10 and SQLite 3.49.1. `schema.sql` use
 ## What is in the repo
 
 - `schema.sql`: 8 tables in third normal form, with keys, `CHECK` and `UNIQUE` constraints and indexes.
-- `seed.py`: builds `bookstore.db` from the schema and fills it with 60 authors, 8 categories, 6 suppliers, 160 books, 450 customers, 2,000 orders (3,186 order lines) and 3,389 stock movements, dated 2024-01-01 to 2025-12-31.
+- `seed.py`: builds `bookstore.db` from the schema and fills it with 60 authors, 8 categories, 6 suppliers, 160 books, 450 customers, 2,000 orders (3,186 order lines) and 3,389 stock movements. Orders run from 2024-01-01 to 2025-12-31; customers join from 2023-07-01 and the opening stock arrives on 2023-12-01, so those dates start earlier.
 - `queries/01..20_*.sql`: one question per file, with the query, a one-line reading and a sample of the real output.
 - `run_queries.py`, `run.ps1`: rebuild the database and run every query.
 - `tests/test_run_queries.py`: three checks on the runner. CI (`.github/workflows/ci.yml`) runs the seed, all queries and these tests on Linux. Run them locally with `python -m unittest discover tests`.
@@ -171,7 +171,7 @@ The queries use SQLite functions (`substr`, `julianday`, summing a comparison su
 
 - The data is synthetic and random in places, so patterns in the results come from the generator, not from real shoppers. Do not read them as business facts.
 - Sample output is the first 10 rows of each query. The total row count is stated in each block.
-- Tested on one machine: Windows, Python 3.12.10, SQLite 3.49.1. Not tested on Linux or macOS, and not tested on PostgreSQL.
+- Run by hand on one Windows machine (Python 3.12.10, SQLite 3.49.1). CI runs the seed, every query and the tests on Linux (ubuntu-latest, Python 3.12) on each push. Not tested on macOS or on PostgreSQL.
 - No triggers and no stored procedures. The only automated checks are the three runner tests and the ones in `seed.py` (integrity check, foreign key check, row counts, final stock not negative, no empty orders) and the fact that every query runs.
 - Amounts are shown in currency units (cents divided by 100). No currency is named.
 
