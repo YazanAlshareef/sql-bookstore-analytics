@@ -23,7 +23,7 @@ Choices worth knowing:
 
 ## seed.py
 
-Deletes `bookstore.db`, builds it from `schema.sql`, and fills it with made-up data: 60 authors, 8 categories, 6 suppliers, 160 books, 450 customers, 2,000 orders (3,186 lines) and 3,389 stock movements. Orders run from 2024-01-01 to 2025-12-31.
+Deletes `bookstore.db`, builds it from `schema.sql`, and fills it with made-up data: 60 authors, 8 categories, 6 suppliers, 160 books, 450 customers, 2,000 orders (3,186 lines) and 3,389 stock movements. Orders run from 2024-01-01 to 2025-12-31. Customer join dates start at 2023-07-01 and the opening stock receipts are dated 2023-12-01.
 
 - It uses `random.Random(42)`, so every run gives the same data.
 - At the end it checks itself: integrity check, foreign key check, row counts, final stock not negative, no empty orders. It stops with an error if one check fails.
