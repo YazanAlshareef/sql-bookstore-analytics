@@ -18,10 +18,17 @@ SAMPLE_ROWS = 10
 FINAL_LIMIT = re.compile(r"\bLIMIT\s+(\d+)\s*;\s*$", re.I)
 
 
-def limit_cap(sql, n_rows):
-    """The query's final LIMIT if it cut the result (row count equals it), else None."""
+def limit_cap(conn, sql, n_rows):
+    """The query's final LIMIT n if it really cut the result, else None.
+
+    A result of exactly n rows could also be the whole answer, so the query runs
+    once more with LIMIT n + 1 to see whether more rows exist.
+    """
     m = FINAL_LIMIT.search(sql)
-    return int(m.group(1)) if m and int(m.group(1)) == n_rows else None
+    if not m or int(m.group(1)) != n_rows:
+        return None
+    wider = sql[:m.start()] + f"LIMIT {n_rows + 1};\n"
+    return n_rows if len(conn.execute(wider).fetchall()) > n_rows else None
 
 
 def table(cols, rows):
@@ -64,7 +71,7 @@ def main(argv):
             continue
         shown = rows[:SAMPLE_ROWS]
         out = table(cols, shown)
-        cap = limit_cap(head, len(rows))
+        cap = limit_cap(conn, head, len(rows))
         capped = f", capped by LIMIT {cap}" if cap else ""
         print(f"\n== {title}\n{out}\n({len(rows)} rows total, {len(shown)} shown{capped})")
         if write:
