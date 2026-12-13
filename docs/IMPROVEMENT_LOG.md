@@ -45,3 +45,13 @@ Diagrams live on the `docs/diagrams` branch, in `docs/diagrams/` (architecture.m
 ### Status
 
 All branches are local. Nothing is pushed or merged. They await the owner's approval.
+
+## 2026-12-13, status update
+
+The "Status", "Not verified" and "Diagrams" lines above are out of date. Checked against main (65343a5):
+
+- The three cycle-1 branches are merged: README quick start (5719895), sample-output test (860ae0d) and the ledger seed checks (d35569f).
+- The diagrams are on main in docs/diagrams/ (25eec2f) and linked from the README; there is no docs/diagrams branch on GitHub.
+- Backlog items 1, 2 and 4 are done (pull requests #3, #4). Items 3 and 5 (docs part) are done in pull request #7: the CI arrows in architecture.md and the ledger quantity line in the README. A trigger for item 5 is not written.
+- CI runs on Linux on every push: ruff, mypy, seed.py, every query and the tests. `run.ps1` is still not run under PowerShell.
+- 8 tests pass on main.
