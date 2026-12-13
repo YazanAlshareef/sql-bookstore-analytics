@@ -16,6 +16,8 @@ def run(*args):
 
 
 class RunQueries(unittest.TestCase):
+    conn: sqlite3.Connection
+
     @classmethod
     def setUpClass(cls):
         subprocess.run([sys.executable, str(ROOT / "seed.py")], check=True, capture_output=True, cwd=ROOT)

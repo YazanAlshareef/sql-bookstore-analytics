@@ -12,6 +12,7 @@ jobs:
           python-version: "3.12"
       - run: pip install ruff==0.16.9
       - run: ruff check .
+      - run: pip install mypy==2.3.1 && mypy
       - run: python seed.py
       - run: python run_queries.py
       - run: python -m unittest discover tests
