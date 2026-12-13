@@ -58,7 +58,7 @@ def build(conn, rng):
     cur.executemany("INSERT INTO suppliers(supplier_id, name, email, country) VALUES (?, ?, ?, ?)",
                     [(i, n, "orders@" + n.split()[0].lower() + ".example.com", c)
                      for i, (n, c) in enumerate(SUPPLIERS, 1)])
-    names = set()
+    names: set[str] = set()
     while len(names) < N_AUTHORS:
         names.add(f"{rng.choice(FIRST)} {rng.choice(LAST)}")
     authors = sorted(names)
@@ -66,10 +66,10 @@ def build(conn, rng):
                     [(i, n) for i, n in enumerate(authors, 1)])
 
     # books: popularity is zipf-like, shuffled; the last N_UNSOLD never sell
-    titles = set()
-    while len(titles) < N_BOOKS:
-        titles.add(f"The {rng.choice(ADJ)} {rng.choice(NOUN)}")
-    titles = sorted(titles)
+    title_set: set[str] = set()
+    while len(title_set) < N_BOOKS:
+        title_set.add(f"The {rng.choice(ADJ)} {rng.choice(NOUN)}")
+    titles = sorted(title_set)
     rng.shuffle(titles)
     book_rows, cat_of = [], {}
     for b in range(1, N_BOOKS + 1):
@@ -89,7 +89,7 @@ def build(conn, rng):
     for b in order_ids[-N_UNSOLD:]:
         weight[b] = 0.0
     sellable = [b for b in range(1, N_BOOKS + 1) if weight[b] > 0]
-    by_author = {}
+    by_author: dict[int, list[int]] = {}
     for b in sellable:
         by_author.setdefault(author_of[b], []).append(b)
 
@@ -106,11 +106,11 @@ def build(conn, rng):
     cur.executemany("INSERT INTO customers VALUES (?, ?, ?, ?, ?, ?)", cust_rows)
 
     # orders: pick customer, then a date on/after they joined (busier in Nov/Dec)
-    raw = []
+    raw: list[tuple[dt.date, int, str, str]] = []
     while len(raw) < N_ORDERS:
         c = rng.choices(range(1, N_CUSTOMERS + 1), cust_w)[0]
-        lo = max(joined[c], START)
-        d = lo + dt.timedelta(days=rng.randint(0, (END - lo).days))
+        earliest = max(joined[c], START)
+        d = earliest + dt.timedelta(days=rng.randint(0, (END - earliest).days))
         if rng.random() > MONTH_WEIGHT[d.month]:
             continue
         r = rng.random()
@@ -118,7 +118,8 @@ def build(conn, rng):
         raw.append((d, c, "online" if rng.random() < .55 else "in_store", status))
     raw.sort(key=lambda t: t[0])  # order_id grows with date
 
-    movements, items_rows, order_rows = [], [], []
+    movements: list[tuple] = []
+    items_rows, order_rows = [], []
     stock = {b: 0 for b in range(1, N_BOOKS + 1)}
     supplier_of = {b: rng.randint(1, len(SUPPLIERS)) for b in stock}
     base_cost = {b: price_of[b] * rng.uniform(.45, .60) for b in stock}
@@ -136,7 +137,7 @@ def build(conn, rng):
     for oid, (d, c, channel, status) in enumerate(raw, 1):
         order_rows.append((oid, c, d.isoformat(), channel, status))
         n = rng.choices([1, 2, 3, 4], [60, 25, 10, 5])[0]
-        picked = []
+        picked: list[int] = []
         while len(picked) < n:
             if picked and rng.random() < .3 and len(by_author.get(author_of[picked[0]], [])) > 1:
                 b = rng.choice(by_author[author_of[picked[0]]])  # same-author pairs
