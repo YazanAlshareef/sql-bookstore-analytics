@@ -22,7 +22,9 @@ flowchart LR
     ps -->|runs second| runner
     tests -->|runs seed.py and run_queries.py| seed
     tests --> runner
-    ci -->|seed, queries, unittest| ps
+    ci -->|runs| seed
+    ci --> runner
+    ci -->|unittest| tests
 ```
 
 Caption: the schema and seed script build `bookstore.db`, and the runner executes the 20 query files against it. The CI workflow runs the same steps directly, not through `run.ps1`.

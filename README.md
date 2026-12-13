@@ -139,7 +139,7 @@ Every non-key column depends on the key, the whole key, and nothing but the key.
 
 Enforced by the database: primary keys, foreign keys (`ON DELETE RESTRICT`), `NOT NULL`, `UNIQUE` (emails are case-insensitive), `CHECK` on status, channel, positive quantity and price, valid dates, 13-digit ISBN, and one `CHECK` per movement type. Partial unique indexes allow one sale and one return per order line.
 
-Not enforced (it needs a trigger, which I did not write): a sale only on a non-cancelled order, a return only on a `returned` order, a return dated on or after its sale, a `returned` order that has a return row, an order with at least one line, an order dated on or after its customer's signup (`ordered_on >= joined_on`), and stock never below zero. The queries filter on `orders.status` instead. `seed.py` asserts that the final stock of every book is not negative. It does not check the running balance on each day, which can dip below zero in the seed data because a return is dated days after its sale.
+Not enforced (it needs a trigger, which I did not write): a sale only on a non-cancelled order, a return only on a `returned` order, a return dated on or after its sale, a `returned` order that has a return row, an order with at least one line, an order dated on or after its customer's signup (`ordered_on >= joined_on`), a sale or return movement whose quantity matches its order line, and stock never below zero. The queries filter on `orders.status` instead. `seed.py` asserts that the final stock of every book is not negative. It does not check the running balance on each day, which can dip below zero in the seed data because a return is dated days after its sale.
 
 ## Differences for PostgreSQL
 
@@ -172,7 +172,7 @@ The queries use SQLite functions (`substr`, `julianday`, summing a comparison su
 - The data is synthetic and random in places, so patterns in the results come from the generator, not from real shoppers. Do not read them as business facts.
 - Sample output is the first 10 rows of each query. The total row count is stated in each block.
 - Run by hand on one Windows machine (Python 3.12.10, SQLite 3.49.1). CI runs the seed, every query and the tests on Linux (ubuntu-latest, Python 3.12) on each push. Not tested on macOS or on PostgreSQL.
-- No triggers and no stored procedures. The only automated checks are the three runner tests and the ones in `seed.py` (integrity check, foreign key check, row counts, final stock not negative, no empty orders) and the fact that every query runs.
+- No triggers and no stored procedures. The only automated checks are the eight runner tests, the ones in `seed.py` (integrity check, foreign key check, row counts, final stock not negative, no empty orders, ledger rows and quantities match their order lines, no order before signup) and the fact that every query runs.
 - Amounts are shown in currency units (cents divided by 100). No currency is named.
 
 ## The 20 questions and their real output
