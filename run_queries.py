@@ -41,6 +41,35 @@ def table(cols, rows):
     return "\n".join([line(cols), line(["-" * w for w in width])] + [line(r) for r in cells])
 
 
+def split_query(text):
+    """(SQL without the sample block, ending in one newline; title from the first comment line)."""
+    head = text.partition(MARK)[0].rstrip() + "\n"
+    return head, head.splitlines()[0].lstrip("- ").strip()
+
+
+def run_file(conn, path, write=False):
+    """Run one query file and print its result. With write, refresh its sample block. False if the SQL failed."""
+    head, title = split_query(path.read_text(encoding="utf-8"))
+    try:
+        cur = conn.execute(head)
+        cols = [d[0] for d in cur.description]
+        rows = cur.fetchall()
+    except sqlite3.Error as e:
+        print(f"FAIL {path.name}: {e}")
+        return False
+    shown = rows[:SAMPLE_ROWS]
+    out = table(cols, shown)
+    cap = limit_cap(conn, head, len(rows))
+    capped = f", capped by LIMIT {cap}" if cap else ""
+    print(f"\n== {title}\n{out}\n({len(rows)} rows total, {len(shown)} shown{capped})")
+    if write:
+        note = f"first {len(shown)} of {len(rows)} rows" if len(rows) > len(shown) else f"{len(rows)} rows"
+        note += capped
+        path.write_text(f"{head}\n/* Sample output ({note}, seed 42 data)\n{out}\n*/\n",
+                        encoding="utf-8", newline="\n")
+    return True
+
+
 def main(argv):
     write = "--write-samples" in argv
     wanted = [a for a in argv if not a.startswith("--")]
@@ -55,30 +84,7 @@ def main(argv):
         return 1
     conn = sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)
     conn.execute("PRAGMA foreign_keys = ON")
-    failed = 0
-    for path in files:
-        text = path.read_text(encoding="utf-8")
-        head, _, _ = text.partition(MARK)
-        head = head.rstrip() + "\n"
-        title = head.splitlines()[0].lstrip("- ").strip()
-        try:
-            cur = conn.execute(head)
-            cols = [d[0] for d in cur.description]
-            rows = cur.fetchall()
-        except sqlite3.Error as e:
-            failed += 1
-            print(f"FAIL {path.name}: {e}")
-            continue
-        shown = rows[:SAMPLE_ROWS]
-        out = table(cols, shown)
-        cap = limit_cap(conn, head, len(rows))
-        capped = f", capped by LIMIT {cap}" if cap else ""
-        print(f"\n== {title}\n{out}\n({len(rows)} rows total, {len(shown)} shown{capped})")
-        if write:
-            note = f"first {len(shown)} of {len(rows)} rows" if len(rows) > len(shown) else f"{len(rows)} rows"
-            note += capped
-            path.write_text(f"{head}\n/* Sample output ({note}, seed 42 data)\n{out}\n*/\n",
-                            encoding="utf-8", newline="\n")
+    failed = sum(not run_file(conn, path, write) for path in files)
     print(f"\n{'FAILED: ' + str(failed) if failed else 'all queries ran'}")
     return 1 if failed else 0
 

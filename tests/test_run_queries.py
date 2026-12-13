@@ -1,7 +1,10 @@
 """Checks for run_queries.py. Run: python -m unittest discover tests"""
+import contextlib
+import io
 import subprocess
 import sqlite3
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -67,6 +70,22 @@ class RunQueries(unittest.TestCase):
         for name in ("02_top_books_by_revenue.sql", "06_top_customers.sql", "10_days_between_orders.sql",
                      "14_low_stock_reorder.sql", "17_books_bought_together.sql", "19_stock_ledger_best_seller.sql"):
             self.assertIn(", capped by LIMIT", (ROOT / "queries" / name).read_text(encoding="utf-8"), name)
+
+
+    def test_split_query_drops_sample_block(self):
+        text = "-- Title here\nSELECT 1;\n\n/* Sample output (1 rows)\nx\n*/\n"
+        self.assertEqual(run_queries.split_query(text), ("-- Title here\nSELECT 1;\n", "Title here"))
+
+    def test_run_file_reports_bad_sql(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "99_bad.sql"
+            path.write_text("-- Bad\nSELECT * FROM no_such_table;\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                ok = run_queries.run_file(self.conn, path, write=True)
+            self.assertFalse(ok)
+            self.assertIn("FAIL 99_bad.sql: no such table: no_such_table", out.getvalue())
+            self.assertEqual(path.read_text(encoding="utf-8"), "-- Bad\nSELECT * FROM no_such_table;\n")
 
 
 if __name__ == "__main__":
