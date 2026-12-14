@@ -23,6 +23,14 @@ rank  title               author       units  revenue
 
 Revenue is in currency units (cents divided by 100). The numbers come from random data, so they show the query works, not how real shoppers behave.
 
+## At a glance
+
+![How sql-bookstore-analytics fits together (animated)](docs/assets/hero.svg)
+
+![Query 2 on the synthetic database.](docs/assets/results.svg)
+
+*Query 2 on the synthetic database. Synthetic data. Both images are SVG; PNG copies are in `docs/assets/`.*
+
 ## Quick start
 
 You need Python 3 and PowerShell. The `sqlite3` module ships with Python.
