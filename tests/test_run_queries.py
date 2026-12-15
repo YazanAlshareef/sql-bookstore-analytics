@@ -1,6 +1,9 @@
 """Checks for run_queries.py. Run: python -m unittest discover tests"""
 import contextlib
+import hashlib
 import io
+import re
+import shutil
 import subprocess
 import sqlite3
 import sys
@@ -71,6 +74,34 @@ class RunQueries(unittest.TestCase):
                      "14_low_stock_reorder.sql", "17_books_bought_together.sql", "19_stock_ledger_best_seller.sql"):
             self.assertIn(", capped by LIMIT", (ROOT / "queries" / name).read_text(encoding="utf-8"), name)
 
+
+    def test_queries_only_read(self):
+        banned = re.compile(r"\b(insert|update|delete|drop|alter|create|attach|replace|pragma|vacuum)\b", re.I)
+        for path in sorted((ROOT / "queries").glob("*.sql")):
+            sql = run_queries.split_query(path.read_text(encoding="utf-8"))[0]
+            code = re.sub(r"--[^\n]*", "", sql)
+            code = re.sub(r"'[^']*'", "''", code)
+            self.assertIsNone(banned.search(code), path.name)
+
+    def test_read_only_connection_rejects_writes(self):
+        with self.assertRaises(sqlite3.OperationalError):
+            self.conn.execute("DELETE FROM books")
+
+    def test_seed_is_deterministic(self):
+        def digest(tmp):
+            subprocess.run([sys.executable, str(Path(tmp) / "seed.py")], check=True, capture_output=True)
+            with contextlib.closing(sqlite3.connect(Path(tmp) / "bookstore.db")) as c:
+                return hashlib.sha256("\n".join(c.iterdump()).encode()).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:  # a copy, so the shared bookstore.db stays open and untouched
+            for name in ("seed.py", "schema.sql"):
+                shutil.copy(ROOT / name, tmp)
+            self.assertEqual(digest(tmp), digest(tmp))
+
+    def test_seed_data_is_synthetic(self):
+        emails = [r[0] for r in self.conn.execute("SELECT email FROM customers")]
+        self.assertTrue(emails and all(e.endswith("@example.com") for e in emails))
+        isbns = [r[0] for r in self.conn.execute("SELECT isbn FROM books")]
+        self.assertTrue(isbns and all(i.startswith("999") for i in isbns))
 
     def test_split_query_drops_sample_block(self):
         text = "-- Title here\nSELECT 1;\n\n/* Sample output (1 rows)\nx\n*/\n"
